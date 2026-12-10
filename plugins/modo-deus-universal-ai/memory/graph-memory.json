@@ -1,0 +1,157 @@
+{
+  "domains": {
+    "mestoredroprio.com": {
+      "visits": 1,
+      "mappings": {},
+      "knownSelectors": {
+        "form": {
+          "role": "form",
+          "label": "E-mail\nSenha\nEntrarEsqueci minha senha",
+          "lastSeen": "2026-12-09T01:06:30.910Z"
+        },
+        "#login-email": {
+          "role": "field",
+          "label": "E-mail",
+          "lastSeen": "2026-12-09T01:06:30.910Z"
+        },
+        "#login-pass": {
+          "role": "field",
+          "label": "Senha",
+          "lastSeen": "2026-12-09T01:06:30.910Z"
+        },
+        "button[aria-label=\"Mostrar senha\"]": {
+          "role": "action",
+          "label": "Mostrar senha",
+          "lastSeen": "2026-12-09T01:06:30.910Z"
+        },
+        "form > button:nth-of-type(1)": {
+          "role": "action",
+          "label": "Entrar",
+          "lastSeen": "2026-12-09T01:06:30.910Z"
+        },
+        "button:nth-of-type(2)": {
+          "role": "action",
+          "label": "Esqueci minha senha",
+          "lastSeen": "2026-12-09T01:06:30.910Z"
+        },
+        "div:nth-of-type(2) > button": {
+          "role": "action",
+          "label": "Entrar com Google",
+          "lastSeen": "2026-12-09T01:06:30.910Z"
+        },
+        "a[href=\"/criar-conta\"]": {
+          "role": "link",
+          "label": "Criar conta grátis",
+          "lastSeen": "2026-12-09T01:06:30.910Z"
+        }
+      },
+      "lastSeen": "2026-12-09T01:06:30.910Z"
+    },
+    "www.instagram.com": {
+      "visits": 1,
+      "mappings": {},
+      "knownSelectors": {
+        "#login_form": {
+          "role": "form",
+          "lastSeen": "2026-12-10T17:04:37.103Z"
+        },
+        "#_R_ojader5b5bb6ane6b5ipamH1_": {
+          "role": "field",
+          "label": "email",
+          "lastSeen": "2026-12-10T17:04:37.103Z"
+        },
+        "#_R_orader5b5bb6ane6b5ipamH1_": {
+          "role": "field",
+          "label": "pass",
+          "lastSeen": "2026-12-10T17:04:37.103Z"
+        },
+        "h1": {
+          "role": "heading",
+          "lastSeen": "2026-12-10T17:04:37.103Z"
+        },
+        "div[aria-label=\"Entrar\"]": {
+          "role": "action",
+          "lastSeen": "2026-12-10T17:04:37.103Z"
+        },
+        "a[href=\"/accounts/password/reset/\"]": {
+          "role": "link",
+          "lastSeen": "2026-12-10T17:04:37.103Z"
+        },
+        "div:nth-of-type(5) > div > div": {
+          "role": "action",
+          "lastSeen": "2026-12-10T17:04:37.103Z"
+        },
+        "a[aria-label=\"Criar nova conta\"]": {
+          "role": "link",
+          "label": "Criar nova conta",
+          "lastSeen": "2026-12-10T17:04:37.103Z"
+        },
+        "a[href=\"https://about.meta.com/\"]": {
+          "role": "link",
+          "lastSeen": "2026-12-10T17:04:37.103Z"
+        },
+        "a[href=\"https://about.instagram.com/\"]": {
+          "role": "link",
+          "lastSeen": "2026-12-10T17:04:37.103Z"
+        },
+        "a[href=\"https://about.instagram.com/blog/\"]": {
+          "role": "link",
+          "lastSeen": "2026-12-10T17:04:37.103Z"
+        },
+        "a[href=\"https://about.instagram.com/about-us/careers\"]": {
+          "role": "link",
+          "lastSeen": "2026-12-10T17:04:37.103Z"
+        },
+        "a[href=\"https://help.instagram.com/\"]": {
+          "role": "link",
+          "lastSeen": "2026-12-10T17:04:37.103Z"
+        },
+        "a[href=\"https://developers.facebook.com/docs/instagram\"]": {
+          "role": "link",
+          "lastSeen": "2026-12-10T17:04:37.103Z"
+        },
+        "a[href=\"/legal/privacy/\"]": {
+          "role": "link",
+          "lastSeen": "2026-12-10T17:04:37.103Z"
+        },
+        "a[href=\"/legal/terms/\"]": {
+          "role": "link",
+          "lastSeen": "2026-12-10T17:04:37.103Z"
+        },
+        "a[href=\"/explore/locations/\"]": {
+          "role": "link",
+          "lastSeen": "2026-12-10T17:04:37.103Z"
+        },
+        "a[href=\"/popular/\"]": {
+          "role": "link",
+          "lastSeen": "2026-12-10T17:04:37.103Z"
+        },
+        "a[href=\"/web/lite/\"]": {
+          "role": "link",
+          "lastSeen": "2026-12-10T17:04:37.103Z"
+        },
+        "a[href=\"https://www.meta.ai/?utm_source=foa_web_footer\"]": {
+          "role": "link",
+          "lastSeen": "2026-12-10T17:04:37.103Z"
+        },
+        "a[href=\"https://muse.ai/\"]": {
+          "role": "link",
+          "lastSeen": "2026-12-10T17:04:37.103Z"
+        },
+        "a[href=\"https://www.threads.com/\"]": {
+          "role": "link",
+          "lastSeen": "2026-12-10T17:04:37.103Z"
+        },
+        "a[href=\"https://www.facebook.com/help/instagram/261704639352628\"]": {
+          "role": "link",
+          "lastSeen": "2026-12-10T17:04:37.103Z"
+        },
+        "a[href=\"/accounts/meta_verified/?entrypoint=web_footer\"]": {
+          "role": "link",
+          "lastSeen": "2026-12-10T17:04:37.103Z"
+        }
+      },
+      "lastSeen": "2026-12-10T17:04:37.103Z"
+    }
+  }
+}

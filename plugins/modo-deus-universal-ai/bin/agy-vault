@@ -1,0 +1,75 @@
+#!/data/user/0/com.agy/files/usr/bin/bash
+set -euo pipefail
+export PATH="/data/user/0/com.agy/files/usr/bin:/data/user/0/com.agy/files/runtime/bin:$PATH"
+
+VAULT="/data/user/0/com.agy/files/.gemini/config/vault.json"
+mkdir -p "$(dirname "$VAULT")"
+
+python3 - "$VAULT" "$@" << 'EOF'
+import fcntl, json, os, sys
+
+vault_path = sys.argv[1]
+args = sys.argv[2:]
+cmd = args[0] if args else "help"
+lock_path = vault_path + ".lock"
+
+def atomic_write(data):
+    tmp = f"{vault_path}.tmp.{os.getpid()}"
+    fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as f:
+            json.dump(data, f, indent=2, ensure_ascii=False)
+            f.flush()
+            os.fsync(f.fileno())
+        os.replace(tmp, vault_path)
+    except Exception:
+        if os.path.exists(tmp):
+            os.unlink(tmp)
+        raise
+
+with open(lock_path, "w") as lf:
+    fcntl.flock(lf, fcntl.LOCK_EX)
+    if os.path.exists(vault_path):
+        with open(vault_path, "r", encoding="utf-8") as f:
+            data = json.load(f)
+    else:
+        data = {}
+
+    if cmd == "set" and len(args) >= 3:
+        svc, key = args[1].lower(), args[2].lower()
+        if len(args) >= 4 and args[3] == "--stdin":
+            val = sys.stdin.read().rstrip("\r\n")
+        elif len(args) >= 4:
+            val = " ".join(args[3:])
+        else:
+            sys.exit(1)
+        data.setdefault(svc, {})[key] = val
+        atomic_write(data)
+        print(f"SAVED: {svc}.{key}")
+    elif cmd == "get" and len(args) >= 2:
+        svc = args[1].lower()
+        if svc not in data:
+            sys.exit(1)
+        if len(args) >= 3:
+            key = args[2].lower()
+            if key not in data[svc]:
+                sys.exit(1)
+            print(data[svc][key])
+        else:
+            print(json.dumps(data[svc], indent=2, ensure_ascii=False))
+    elif cmd == "list":
+        print(json.dumps({svc: list(keys.keys()) for svc, keys in data.items()}, indent=2, ensure_ascii=False))
+    elif cmd == "del" and len(args) >= 2:
+        svc = args[1].lower()
+        if len(args) >= 3:
+            data.get(svc, {}).pop(args[2].lower(), None)
+            if not data.get(svc):
+                data.pop(svc, None)
+        else:
+            data.pop(svc, None)
+        atomic_write(data)
+        print(f"DELETED: {svc}")
+    else:
+        print("Usage: agy-vault <set|get|list|del> [service] [key] [value|--stdin]", file=sys.stderr)
+        sys.exit(1)
+EOF

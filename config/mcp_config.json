@@ -1,0 +1,13 @@
+{
+  "mcpServers": {
+    "windows-mcp": {
+      "command": "uv",
+      "args": [
+        "--directory",
+        "d:\\MR.ROBOT\\Windows-MCP",
+        "run",
+        "windows-mcp"
+      ]
+    }
+  }
+}

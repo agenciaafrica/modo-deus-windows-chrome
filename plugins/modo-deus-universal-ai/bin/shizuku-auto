@@ -1,0 +1,206 @@
+#!/data/user/0/com.agy/files/usr/bin/bash
+set -euo pipefail
+export PATH="/data/user/0/com.agy/files/usr/bin:/data/user/0/com.agy/files/runtime/bin:$PATH"
+
+q() { printf '%q' "$1"; }
+
+ensure_shizuku() {
+  if rish -c "id" >/dev/null 2>&1; then
+    return 0
+  fi
+  agy-notify post -t "Shizuku Offline" -m "Abrindo Shizuku — toque em Iniciar para reconectar" >/dev/null 2>&1 || true
+  xdg-open "intent:#Intent;package=moe.shizuku.privileged.api;end" >/dev/null 2>&1 || true
+  for _ in 1 2 3 4 5; do
+    sleep 2
+    if rish -c "id" >/dev/null 2>&1; then
+      return 0
+    fi
+  done
+  echo "SHIZUKU_OFFLINE: Shizuku aberto na tela. Toque em 'Iniciar' e tente novamente." >&2
+  return 1
+}
+
+cmd="${1:-help}"
+shift || true
+
+if [ "$cmd" != "help" ] && [ "$cmd" != "wake" ]; then
+  ensure_shizuku
+fi
+
+case "$cmd" in
+  wake)
+    ensure_shizuku && echo "SHIZUKU_READY"
+    ;;
+  status)
+    rish -c 'echo "UID: $(id -u) ($(id -un))"; dumpsys deviceidle whitelist | grep -E "com.agy|shizuku" || true'
+    ;;
+  sysinfo)
+    rish -c 'echo "Model: $(getprop ro.product.model) | Android: $(getprop ro.build.version.release) (SDK $(getprop ro.build.version.sdk))"; free -h 2>/dev/null | head -n 2 || true; df -h /data | tail -n 1'
+    ;;
+  top-app)
+    rish -c 'dumpsys window | grep -E "mCurrentFocus|mFocusedApp" | head -n 2'
+    ;;
+  home) rish -c "input keyevent 3" ;;
+  back) rish -c "input keyevent 4" ;;
+  recents) rish -c "input keyevent 187" ;;
+  volume)
+    case "${1:-up}" in
+      up) rish -c "input keyevent 24" ;;
+      down) rish -c "input keyevent 25" ;;
+      mute) rish -c "input keyevent 164" ;;
+      *) echo "Usage: shizuku-auto volume <up|down|mute>" >&2; exit 1 ;;
+    esac
+    ;;
+  brightness)
+    val="${1:?Usage: shizuku-auto brightness <0-255>}"
+    rish -c "settings put system screen_brightness_mode 0 && settings put system screen_brightness $(q "$val")"
+    echo "BRIGHTNESS: $val"
+    ;;
+  wifi)
+    mode="${1:?Usage: shizuku-auto wifi <on|off>}"
+    [ "$mode" = "on" ] && rish -c "svc wifi enable" || rish -c "svc wifi disable"
+    echo "WIFI: $mode"
+    ;;
+  bt)
+    mode="${1:?Usage: shizuku-auto bt <on|off>}"
+    [ "$mode" = "on" ] && rish -c "svc bluetooth enable" || rish -c "svc bluetooth disable"
+    echo "BLUETOOTH: $mode"
+    ;;
+  force-stop)
+    rish -c "am force-stop $(q "${1:?pkg}")"
+    echo "STOPPED: $1"
+    ;;
+  install)
+    rish -c "pm install -r $(q "${1:?apk_path}")"
+    ;;
+  uninstall)
+    rish -c "pm uninstall $(q "${1:?pkg}")"
+    ;;
+  record)
+    out="${1:-/storage/emulated/0/Download/android-record.mp4}"
+    secs="${2:-10}"
+    rish -c "screenrecord --time-limit $(q "$secs") $(q "$out")"
+    echo "RECORDED: $out (${secs}s)"
+    ;;
+  battery)
+    rish -c 'dumpsys battery | grep -E "level:|status:|AC powered:|USB powered:|temperature:"'
+    ;;
+  notifs)
+    filter="${1:-}"
+    raw=$(rish -c 'dumpsys notification --noredact 2>/dev/null || dumpsys notification' || true)
+    python3 -c '
+import json, re, sys
+flt = sys.argv[1].lower()
+text = sys.stdin.read()
+records = re.split(r"NotificationRecord\(", text)[1:]
+out = []
+for rec in records:
+    pkg_m = re.search(r"pkg=([^\s]+)", rec)
+    title_m = re.search(r"android\.title=String \((.*?)\)", rec)
+    body_m = re.search(r"android\.text=String \((.*?)\)", rec)
+    pkg = pkg_m.group(1) if pkg_m else ""
+    title = title_m.group(1) if title_m else ""
+    body = body_m.group(1) if body_m else ""
+    if not (title or body):
+        continue
+    if flt and flt not in f"{pkg} {title} {body}".lower():
+        continue
+    out.append({"pkg": pkg, "title": title, "text": body})
+print(json.dumps(out[:30], indent=2, ensure_ascii=False))
+' "$filter" <<<"$raw"
+    ;;
+  apps)
+    filter="${1:-}"
+    if [ -n "$filter" ]; then
+      rish -c "pm list packages -3 | grep -i $(q "$filter") || true"
+    else
+      rish -c "pm list packages -3"
+    fi
+    ;;
+  open)
+    target="${1:?Usage: shizuku-auto open <package-or-url>}"
+    if [[ "$target" =~ ^https?:// ]]; then
+      rish -c "am start -a android.intent.action.VIEW -d $(q "$target")"
+    else
+      rish -c "monkey -p $(q "$target") -c android.intent.category.LAUNCHER 1"
+    fi
+    ;;
+  ui)
+    rish -c 'uiautomator dump /data/local/tmp/ui.xml >/dev/null && cat /data/local/tmp/ui.xml'
+    ;;
+  tap)
+    rish -c "input tap ${1:?x} ${2:?y}"
+    ;;
+  tap-text)
+    query="${1:?Usage: shizuku-auto tap-text <query> [index]}"
+    idx="${2:-0}"
+    xml=$(rish -c 'uiautomator dump /data/local/tmp/ui.xml >/dev/null 2>&1 && cat /data/local/tmp/ui.xml')
+    coords=$(python3 -c '
+import re, sys, xml.etree.ElementTree as ET
+q = sys.argv[1].lower()
+idx = int(sys.argv[2])
+root = ET.fromstring(sys.stdin.read())
+matches = []
+for node in root.iter("node"):
+    hay = " ".join([node.attrib.get("text", ""), node.attrib.get("content-desc", ""), node.attrib.get("resource-id", "")]).lower()
+    if q in hay:
+        m = re.match(r"\[(\d+),(\d+)\]\[(\d+),(\d+)\]", node.attrib.get("bounds", ""))
+        if m:
+            x1, y1, x2, y2 = map(int, m.groups())
+            matches.append(((x1 + x2) // 2, (y1 + y2) // 2))
+if idx < len(matches):
+    print(f"{matches[idx][0]} {matches[idx][1]}")
+else:
+    sys.exit(1)
+' "$query" "$idx" <<<"$xml")
+    rish -c "input tap $coords"
+    echo "TAPPED: $query -> ($coords)"
+    ;;
+  find-tap)
+    query="${1:?Usage: shizuku-auto find-tap <query> [max_scrolls]}"
+    max_scrolls="${2:-5}"
+    for ((i=0; i<=max_scrolls; i++)); do
+      if "$0" tap-text "$query" 0 2>/dev/null; then
+        exit 0
+      fi
+      rish -c "input swipe 500 1400 500 500 300"
+      sleep 1
+    done
+    echo "NOT_FOUND_AFTER_SCROLL: $query" >&2
+    exit 1
+    ;;
+  swipe)
+    rish -c "input swipe ${1:?x1} ${2:?y1} ${3:?x2} ${4:?y2} ${5:-300}"
+    ;;
+  text)
+    txt="${1:?text}"
+    safe="${txt// /%s}"
+    rish -c "input text $(q "$safe")"
+    ;;
+  key)
+    rish -c "input keyevent $(q "${1:?keycode}")"
+    ;;
+  screen)
+    out="${1:-/storage/emulated/0/Download/android-screen.png}"
+    rish -c "screencap -p $(q "$out")"
+    echo "SCREENSHOT: $out"
+    ;;
+  whatsapp)
+    phone="${1:?Usage: shizuku-auto whatsapp <phone> <message>}"
+    msg="${2:?Usage: shizuku-auto whatsapp <phone> <message>}"
+    enc=$(python3 -c 'import urllib.parse,sys; print(urllib.parse.quote(sys.argv[1]))' "$msg")
+    url="https://api.whatsapp.com/send?phone=${phone}&text=${enc}"
+    rish -c "am start -a android.intent.action.VIEW -d $(q "$url")" >/dev/null 2>&1
+    sleep 3
+    if "$0" tap-text ":id/send" 0 >/dev/null 2>&1; then
+      echo "SENT: $phone"
+    else
+      echo "NOT_FOUND: $phone"
+      exit 1
+    fi
+    ;;
+  *)
+    echo "Usage: shizuku-auto <status|apps|open|ui|tap|tap-text|swipe|text|key|screen|whatsapp> [args...]"
+    exit 1
+    ;;
+esac

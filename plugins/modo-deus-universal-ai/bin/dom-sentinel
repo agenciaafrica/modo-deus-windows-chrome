@@ -1,0 +1,88 @@
+#!/data/user/0/com.agy/files/usr/bin/bash
+set -euo pipefail
+export PATH="/data/user/0/com.agy/files/usr/bin:/data/user/0/com.agy/files/runtime/bin:$PATH"
+
+PLUGIN_DIR="/data/user/0/com.agy/files/.gemini/config/plugins/dom-automation"
+MEM_FILE="$PLUGIN_DIR/memory/graph-memory.json"
+LOG_FILE="$PLUGIN_DIR/memory/sentinel.log"
+mkdir -p "$PLUGIN_DIR/memory"
+
+TS=$(date -u +"%Y-%m-%dT%H:%M:%SZ")
+STATUS="OK"
+NOTES=()
+
+# 1. Optimize & prune graph-memory.json (evict failing/stale mappings)
+if [ -f "$MEM_FILE" ]; then
+  PRUNED=$(python3 - "$MEM_FILE" << 'EOF'
+import json, os, sys
+p = sys.argv[1]
+with open(p, "r", encoding="utf-8") as f:
+    mem = json.load(f)
+removed = 0
+for d in mem.get("domains", {}).values():
+    maps = d.get("mappings", {})
+    bad = [k for k, v in maps.items() if v.get("fails", 0) >= 2 and v.get("hits", 0) <= v.get("fails", 0)]
+    for k in bad:
+        del maps[k]
+        removed += 1
+if removed:
+    tmp = p + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
+        json.dump(mem, f, indent=2)
+    os.replace(tmp, p)
+print(removed)
+EOF
+)
+  NOTES+=("memory_pruned=$PRUNED")
+fi
+
+# 2. Verify vault.json permissions (must stay 600)
+VAULT="/data/user/0/com.agy/files/.gemini/config/vault.json"
+if [ -f "$VAULT" ]; then
+  chmod 600 "$VAULT"
+  NOTES+=("vault=600")
+fi
+
+# 3. Verify Shizuku, dom-auto & cloud sync health
+CLOUD_OUT=$(dom-cloud-sync 2>/dev/null || echo "CLOUD_SYNC=ERR")
+NOTES+=("$CLOUD_OUT")
+if shizuku-auto status >/dev/null 2>&1; then
+  NOTES+=("shizuku=OK")
+else
+  STATUS="WARN"
+  NOTES+=("shizuku=OFFLINE")
+fi
+
+if [ -x "/data/user/0/com.agy/files/usr/bin/dom-auto" ]; then
+  NOTES+=("dom-auto=OK")
+else
+  STATUS="WARN"
+  NOTES+=("dom-auto=MISSING")
+fi
+
+# 4. Auto-sync clean plugin ZIP & SKILL.md to Downloads
+python3 - "$PLUGIN_DIR" << 'EOF'
+import os, sys, zipfile
+src = sys.argv[1]
+out = "/data/user/0/com.agy/files/.gemini/antigravity-app/scratch/dom-automation-plugin.zip"
+os.makedirs(os.path.dirname(out), exist_ok=True)
+with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as zf:
+    for root, dirs, files in os.walk(src):
+        dirs[:] = [d for d in dirs if d not in ("memory", "profiles")]
+        for f in files:
+            full = os.path.join(root, f)
+            zf.write(full, os.path.join("dom-automation", os.path.relpath(full, src)))
+EOF
+cp "/data/user/0/com.agy/files/.gemini/antigravity-app/scratch/dom-automation-plugin.zip" "/storage/emulated/0/Download/dom-automation-plugin.zip" 2>/dev/null || \
+rish -c 'cp "/data/user/0/com.agy/files/.gemini/antigravity-app/scratch/dom-automation-plugin.zip" "/storage/emulated/0/Download/dom-automation-plugin.zip"' 2>/dev/null || true
+cp "$PLUGIN_DIR/skills/dom-automation/SKILL.md" "/storage/emulated/0/Download/dom-automation-SKILL.md" 2>/dev/null || \
+rish -c "cp \"$PLUGIN_DIR/skills/dom-automation/SKILL.md\" \"/storage/emulated/0/Download/dom-automation-SKILL.md\"" 2>/dev/null || true
+NOTES+=("downloads_synced=OK")
+
+SUMMARY="[$TS] SENTINEL=$STATUS ${NOTES[*]}"
+echo "$SUMMARY" >> "$LOG_FILE"
+echo "$SUMMARY"
+
+if [ "$STATUS" != "OK" ]; then
+  agy-notify post -t "Sentinela Vigia ($STATUS)" -m "${NOTES[*]}" >/dev/null 2>&1 || true
+fi

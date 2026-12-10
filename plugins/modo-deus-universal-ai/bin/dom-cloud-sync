@@ -1,0 +1,28 @@
+#!/data/user/0/com.agy/files/usr/bin/bash
+set -euo pipefail
+export PATH="/data/user/0/com.agy/files/usr/bin:/data/user/0/com.agy/files/runtime/bin:$PATH"
+
+OUT="/data/user/0/com.agy/files/.gemini/config/plugins/dom-automation/memory/cloud-digest.md"
+mkdir -p "$(dirname "$OUT")"
+
+TS=$(date -u +"%Y-%m-%dT%H:%M:%SZ")
+LOCAL_PW=$(node -e "console.log(require('/data/user/0/com.agy/files/usr/lib/node_modules/playwright-core/package.json').version)" 2>/dev/null || echo "unknown")
+LATEST_PW=$(curl -fsSL --max-time 10 https://registry.npmjs.org/playwright-core/latest 2>/dev/null | python3 -c "import json,sys; print(json.load(sys.stdin).get('version','unknown'))" 2>/dev/null || echo "offline")
+
+STATUS="UP_TO_DATE"
+if [ "$LATEST_PW" != "offline" ] && [ "$LATEST_PW" != "unknown" ] && [ "$LATEST_PW" != "$LOCAL_PW" ]; then
+  STATUS="UPDATE_AVAILABLE"
+fi
+
+cat << EOF > "$OUT"
+# MODO DEUS — Cloud Sync Digest
+- **Checked:** $TS
+- **Local playwright-core:** $LOCAL_PW
+- **Latest playwright-core:** $LATEST_PW
+- **Status:** $STATUS
+EOF
+
+echo "CLOUD_SYNC=$STATUS local_pw=$LOCAL_PW latest_pw=$LATEST_PW"
+if [ "$STATUS" = "UPDATE_AVAILABLE" ]; then
+  agy-notify post -t "MODO DEUS Cloud Update" -m "playwright-core $LOCAL_PW -> $LATEST_PW disponível" >/dev/null 2>&1 || true
+fi

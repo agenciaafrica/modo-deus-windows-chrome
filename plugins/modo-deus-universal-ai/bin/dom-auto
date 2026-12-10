@@ -1,0 +1,6 @@
+#!/data/user/0/com.agy/files/usr/bin/bash
+export PATH="/data/user/0/com.agy/files/usr/bin:/data/user/0/com.agy/files/runtime/bin:$PATH"
+export PLAYWRIGHT_BROWSERS_PATH="/data/user/0/com.agy/files/.cache/ms-playwright"
+export PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1
+export NODE_PATH="/data/user/0/com.agy/files/usr/lib/node_modules"
+exec node /data/user/0/com.agy/files/.gemini/config/plugins/dom-automation/scripts/dom-auto.mjs "$@"

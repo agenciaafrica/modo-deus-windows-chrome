@@ -1,0 +1,11 @@
+{
+  "name": "modo-deus-universal-ai",
+  "displayName": "MODO DEUS — Universal AI Automation Suite",
+  "description": "Universal AI Automation Suite (DOM + Android + Vault): headless DOM automation with Playwright/dom-auto, Android/ADB Shizuku helpers, and local credentials vault.",
+  "version": "1.0.0",
+  "suggestedPrompts": [
+    "Use dom-auto graphify para mapear os formulários desta URL",
+    "Automatize o preenchimento desta página via DOM",
+    "Liste as credenciais salvas no agy-vault"
+  ]
+}
