@@ -50,3 +50,7 @@ You have full autonomous access to the local CLI tools on Windows (installed in 
   - `skim git diff`, `skim git show`, `skim heatmap --map`, and `skim <test|build|lint>` (`pytest`, `vitest`, `cargo test`, `tsc`, `eslint`, `npm`) to strip terminal noise.
   - Use `SKIM_PASSTHROUGH=1` or targeted `read_file` ranges when exact raw bytes are required for editing.
 - Use `token-saver` (installed natively as Antigravity CLI plugin + global CLI `token-saver`) for local terminal output compression across 36 specialized processors (`git`, `pytest`, `jest`, `npm`, `pip`, `cargo`, `docker`, `kubectl`, `terraform`, `aws`, `gcloud`, logs) — saving 60–99% of output tokens without losing diagnostics (`token-saver stats`, `token-saver benchmark`, `token-saver explain`).
+
+## 7. Sentinela GitHub Radar & Auto-Evolution (`/sentinela`)
+- Continuously search across GitHub (`gh search repos`, releases of `dean0x/skim`, `ppgranger/token-saver`, `Windows-MCP`, MCP servers, Windows/Chrome automation, and token-optimization tools) for relevant updates and new tools.
+- Evaluate safety, Windows/4 GB RAM compatibility, and real impact; then automatically apply updates to local tools, skills, global rules (`GEMINI.md`), and sync changes to `agenciaafrica/modo-deus-windows-chrome`.

@@ -23,3 +23,5 @@ Ao ativar `/modo-deus`, opere de ponta a ponta com máxima autonomia, economia d
 6. **Otimização de Contexto & Código (`skim` + `token-saver`)**:
    - Use `skim <dir|arquivo>`, `skim search`, `skim graph`, `skim heatmap` e `skim git diff` para leitura estrutural de código com 60–90% menos tokens.
    - Use `token-saver` (hook automático + CLI `token-saver stats|benchmark|explain`) para comprimir saídas longas de terminal (`docker`, `kubectl`, `terraform`, `npm`, `pip`, `pytest`, logs) com 60–99% de economia.
+7. **Sentinela GitHub (`/sentinela`)**:
+   - Busque novidades em todo o GitHub (releases + descoberta de novas ferramentas de IA/MCP/automação/economia de tokens), aplique melhorias nas ferramentas locais e sincronize automaticamente no repositório `agenciaafrica/modo-deus-windows-chrome`.

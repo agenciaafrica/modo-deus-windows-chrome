@@ -17,3 +17,7 @@ Ative globalmente, por padrão, em todas as conversas do Antigravity e Antigravi
    - Ao explorar repositórios grandes, entender arquitetura ou inspecionar múltiplos arquivos, use `skim <dir|arquivo>` (`--mode=structure|signatures|types|pseudo`, `--tokens N`) antes de ler arquivos completos.
    - Use `skim search <NOME> [--def]`, `skim graph callers|impact|path`, `skim heatmap --map` e `skim git diff` / `skim <test|build|lint>` para comprimir código e saídas de terminal (60–90% menos tokens).
    - Use `token-saver` (plugin nativo Antigravity CLI + CLI global `token-saver`) para comprimir saídas longas de terminal em 36 processadores (`docker`, `kubectl`, `terraform`, `npm`, `pip`, `pytest`, `git`, logs — 60–99% menos tokens).
+
+4. **Sentinela GitHub (`/sentinela`) sempre ativo (Evolução Contínua)**:
+   - Sempre que acionado ou em rotinas de atualização, o **Sentinela** deve buscar novidades em todo o GitHub (novas releases dos repositórios monitorados `skim`, `token-saver`, `Windows-MCP`, além de `gh search repos` por novas ferramentas de IA, MCP, automação Windows/Chrome e economia de tokens).
+   - Ao encontrar melhorias relevantes, seguras e leves (compatíveis com Windows / 4 GB RAM), aplicar automaticamente nas ferramentas locais, atualizar skills/regras globais e sincronizar no repositório `agenciaafrica/modo-deus-windows-chrome`.
