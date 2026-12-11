@@ -20,7 +20,8 @@ Ao ativar `/sentinela` (ou durante ciclos de verificação do Modo Deus), execut
 - Priorize ferramentas leves (compatíveis com Windows e notebooks de 4 GB de RAM), com licença aberta, manutenção ativa e ganho real mensurável.
 - Nunca instale código suspeito ou que quebre credenciais zero-leak (`agy-vault`).
 
-## 3. Aplicação Automática nas Ferramentas
-- Atualize binários/CLIs globais (`npm install -g rskim`, `git pull` + `python install.py --target antigravity` para `token-saver`, etc.).
-- Crie ou atualize skills (`skills/<nome>/SKILL.md`), regras do plugin (`rules/AGENTS.md`) e política global (`~/.gemini/GEMINI.md`).
-- Sincronize, commite e envie todas as melhorias para `agenciaafrica/modo-deus-windows-chrome`.
+## 3. Instalação & Configuração Automática Ponta a Ponta
+- **Sempre que encontrar novidades significativas** (novas releases ou novos projetos de alto impacto):
+  1. **Instale automaticamente** os binários/pacotes/repositórios (ex.: `git clone`, `npm install -g`, `pip`/`uv`, `mcp-chrome-bridge register`, `python install.py --target antigravity`).
+  2. **Configure automaticamente** servidores MCP (`~/.gemini/config/mcp_config.json`), skills (`skills/<nome>/SKILL.md`), plugins, regras do plugin (`rules/AGENTS.md`) e política global padrão (`~/.gemini/GEMINI.md`).
+  3. **Sincronize automaticamente** (commit + push) todas as melhorias no repositório `agenciaafrica/modo-deus-windows-chrome`.
