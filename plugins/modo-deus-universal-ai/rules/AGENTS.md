@@ -42,3 +42,11 @@ You have full autonomous access to the local CLI tools on Windows (installed in 
 ## 5. Live Interactive Windows-MCP (`http://127.0.0.1:8000/mcp`)
 - When `win-auto windows` returns `[]` (isolated terminal session), use the local **Windows-MCP** server at `http://127.0.0.1:8000/mcp` (managed by the 24/7 Scheduled Task `windows-mcp-server` and registered in `~/.gemini/config/mcp_config.json`) to control the user's real interactive Windows desktop (`App`, `Snapshot`, `Click`, `Type`, `Shortcut`).
 - PowerShell helpers available in `$PROFILE`: `Status-WindowsMCP`, `Start-WindowsMCP`, `Stop-WindowsMCP`.
+
+## 6. Codebase & Terminal Context Optimization (`skim` + `token-saver`)
+- Use `skim` (`rskim` global CLI) to achieve 60–90% token reduction when exploring codebases, searching symbols, or compressing noisy CLI output:
+  - `skim <file|dir>` (`--mode=structure|signatures|types|pseudo`, `--tokens N`) for architectural exploration before reading full files.
+  - `skim search <NAME> [--def]` and `skim graph callers|impact|path <NAME>` for fast AST-aware symbol lookup and call tracing.
+  - `skim git diff`, `skim git show`, `skim heatmap --map`, and `skim <test|build|lint>` (`pytest`, `vitest`, `cargo test`, `tsc`, `eslint`, `npm`) to strip terminal noise.
+  - Use `SKIM_PASSTHROUGH=1` or targeted `read_file` ranges when exact raw bytes are required for editing.
+- Use `token-saver` (installed natively as Antigravity CLI plugin + global CLI `token-saver`) for local terminal output compression across 36 specialized processors (`git`, `pytest`, `jest`, `npm`, `pip`, `cargo`, `docker`, `kubectl`, `terraform`, `aws`, `gcloud`, logs) — saving 60–99% of output tokens without losing diagnostics (`token-saver stats`, `token-saver benchmark`, `token-saver explain`).

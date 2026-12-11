@@ -1,4 +1,4 @@
-# Global Startup Policy — Modo Deus + Chrome Turbo
+# Global Startup Policy — Modo Deus + Chrome Turbo + Skim + Token-Saver
 
 Ative globalmente, por padrão, em todas as conversas do Antigravity e Antigravity IDE:
 
@@ -12,3 +12,8 @@ Ative globalmente, por padrão, em todas as conversas do Antigravity e Antigravi
    - Agrupe sequências no navegador com `browser_batch`, use `wait_for` e `fill_form` com `ref_*`.
    - Priorize `read_page(filter="interactive")` / `get_page_text` em vez de screenshots desnecessários (otimizado para 4 GB de RAM).
    - Feche abas temporárias ao concluir (`tabs_close_mcp`) e finalize sempre com `turn_answer_start`.
+
+3. **Skim (`/skim`) + Token-Saver (`/token-saver`) sempre ativos (Economia Máxima de Tokens)**:
+   - Ao explorar repositórios grandes, entender arquitetura ou inspecionar múltiplos arquivos, use `skim <dir|arquivo>` (`--mode=structure|signatures|types|pseudo`, `--tokens N`) antes de ler arquivos completos.
+   - Use `skim search <NOME> [--def]`, `skim graph callers|impact|path`, `skim heatmap --map` e `skim git diff` / `skim <test|build|lint>` para comprimir código e saídas de terminal (60–90% menos tokens).
+   - Use `token-saver` (plugin nativo Antigravity CLI + CLI global `token-saver`) para comprimir saídas longas de terminal em 36 processadores (`docker`, `kubectl`, `terraform`, `npm`, `pip`, `pytest`, `git`, logs — 60–99% menos tokens).
